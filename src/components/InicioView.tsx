@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
+  AudioLines,
   Mic,
   MicOff,
   Phone,
@@ -25,6 +26,7 @@ interface InicioViewProps {
   resultado: MeTocaResponse | null;
   setResultado: (res: MeTocaResponse | null) => void;
   onIrAMisCartas: () => void;
+  onOpenLive: () => void;
 }
 
 export function InicioView({
@@ -34,6 +36,7 @@ export function InicioView({
   resultado,
   setResultado,
   onIrAMisCartas,
+  onOpenLive,
 }: InicioViewProps) {
   const [preguntaTexto, setPreguntaTexto] = useState('');
   const [escuchando, setEscuchando] = useState(false);
@@ -295,6 +298,24 @@ export function InicioView({
             </button>
           </div>
         </form>
+
+        <div className="w-full pt-3 border-t-2 border-[#1A1A1A]/25 flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              stopSpeaking();
+              onOpenLive();
+            }}
+            aria-label="Abrir plática en vivo por voz en tiempo real con Gemini"
+            className="loteria-btn w-full bg-[#F5C518] text-[#1A1A1A] font-display text-xl py-4 px-5 flex items-center justify-center gap-2.5"
+          >
+            <AudioLines size={26} strokeWidth={2.5} aria-hidden="true" />
+            <span>Platicar en vivo</span>
+          </button>
+          <p className="text-sm font-bold text-center text-[#1A1A1A]/80">
+            Conversación por voz en tiempo real con Gemini
+          </p>
+        </div>
       </div>
 
       {/* Estado Barajeando */}

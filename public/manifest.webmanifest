@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "PasoClaro",
+  "short_name": "PasoClaro",
+  "description": "Su pensión, carta por carta. Guía clara para la Pensión del Bienestar en México.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF4E4",
+  "theme_color": "#FBF4E4",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

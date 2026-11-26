@@ -1,4 +1,5 @@
-import { Lock, RotateCcw, X } from 'lucide-react';
+import { Download, Lock, RotateCcw, Smartphone, X } from 'lucide-react';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface ComoFuncionaModalProps {
   onClose: () => void;
@@ -14,15 +15,15 @@ const ARQUITECTURA_CARDS = [
   },
   {
     letra: 'b',
-    titulo: 'Gemini Vision con JSON estructurado',
+    titulo: 'Gemini Vision rápido (< 5 s) con JSON',
     detalle:
-      'Gemini Vision revisa la foto del documento con salida JSON estricta (vigencia, legibilidad y tipo de papel). La imagen se procesa en memoria y se borra al instante.',
+      'Gemini Vision revisa la foto del documento con salida JSON estricta (vigencia, legibilidad y tipo de papel). La imagen se comprime a 768 px y se borra al instante.',
   },
   {
     letra: 'c',
-    titulo: 'Function Calling con confirmación',
+    titulo: 'Plática en vivo + Function Calling',
     detalle:
-      'El asistente propone acciones reales — recordatorio en calendario (.ics), llamada gratuita a Bienestar y envío a la familia — siempre pidiendo confirmación Sí o No.',
+      'Gemini Live API conversa por voz bidireccional en tiempo real desde un puente seguro en el servidor y propone acciones reales (recordatorio, llamada, compartir, escáner) con confirmación Sí o No.',
   },
   {
     letra: 'd',
@@ -33,6 +34,8 @@ const ARQUITECTURA_CARDS = [
 ];
 
 export function ComoFuncionaModal({ onClose, onResetDemo }: ComoFuncionaModalProps) {
+  const { isInstalled, canNativeInstall, isIos, promptInstall } = usePWAInstall();
+
   return (
     <div
       className="fixed inset-0 z-50 bg-[#1A1A1A]/85 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto"
@@ -84,6 +87,35 @@ export function ComoFuncionaModal({ onClose, onResetDemo }: ComoFuncionaModalPro
             </article>
           ))}
         </div>
+
+        {/* Instalar como app en el celular (se oculta si ya está instalada) */}
+        {!isInstalled && (
+          <div className="border-4 border-[#1A1A1A] rounded-[10px] bg-[#F5C518] text-[#1A1A1A] p-3.5 flex flex-col gap-2.5">
+            <div className="flex items-center gap-2">
+              <Smartphone size={20} strokeWidth={2.5} aria-hidden="true" />
+              <h3 className="font-display text-lg">Instalar en el celular</h3>
+            </div>
+            {canNativeInstall ? (
+              <button
+                type="button"
+                onClick={() => void promptInstall()}
+                aria-label="Instalar PasoClaro como aplicación en este dispositivo"
+                className="loteria-btn bg-[#FBF4E4] text-[#1A1A1A] font-bold text-base px-4 py-2.5 flex items-center justify-center gap-2"
+              >
+                <Download size={20} strokeWidth={2.5} aria-hidden="true" />
+                <span>Instalar app PasoClaro</span>
+              </button>
+            ) : isIos ? (
+              <p className="text-base font-bold leading-snug">
+                En iPhone (Safari): toque el botón Compartir abajo y elija «Agregar a inicio» para ver la carta 1 en su pantalla.
+              </p>
+            ) : (
+              <p className="text-base font-bold leading-snug">
+                En Chrome o Edge: abra el menú del navegador y elija «Instalar aplicación» o «Agregar a la pantalla principal».
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Privacidad */}
         <div className="border-4 border-[#1A1A1A] rounded-[10px] bg-[#1D4E9E] text-[#FBF4E4] p-3.5 flex items-start gap-2.5">

@@ -1,10 +1,12 @@
 import express from 'express';
+import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import 'dotenv/config';
-import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
-import type { FunctionDeclaration } from '@google/genai';
+import { WebSocketServer } from 'ws';
+import { GoogleGenAI, Modality, ThinkingLevel, Type } from '@google/genai';
+import type { FunctionDeclaration, LiveServerMessage } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,14 +25,17 @@ const SYSTEM_INSTRUCTION =
   requisitosRaw;
 
 const MODEL_NAME = 'gemini-4-hydrogen';
+const FAST_VISION_MODEL = 'gemini-3.1-flash-lite';
+const LIVE_MODEL_NAME = 'gemini-3.8-live';
 
-function getAiClient(): GoogleGenAI | null {
+function getAiClient(apiVersion?: string): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
     return null;
   }
   return new GoogleGenAI({
     apiKey,
+    ...(apiVersion ? { apiVersion } : {}),
     httpOptions: {
       headers: {
         'User-Agent': 'aistudio-build',
@@ -137,6 +142,23 @@ const compartirGuiaDecl: FunctionDeclaration = {
       },
     },
     required: ['texto'],
+  },
+};
+
+const abrirEscanerDecl: FunctionDeclaration = {
+  name: 'abrirEscaner',
+  description:
+    'Abre la cámara para revisar una de las 4 cartas de documentos: ine, curp, acta o recibo.',
+  parameters: {
+    type: Type.OBJECT,
+    properties: {
+      carta: {
+        type: Type.STRING,
+        enum: ['ine', 'curp', 'acta', 'recibo'],
+        description: 'Cuál de las 4 cartas desea revisar la persona.',
+      },
+    },
+    required: ['carta'],
   },
 };
 
@@ -256,6 +278,8 @@ app.post('/api/revisar-carta', async (req, res) => {
     return;
   }
 
+  const startedAt = Date.now();
+
   try {
     const promptText =
       `Documento esperado: ${cardId}. Año: 2026. ` +
@@ -263,64 +287,98 @@ app.post('/api/revisar-carta', async (req, res) => {
       `INE: VIGENCIA < 2026 = vencida. Borrosa = ilegible. Otro papel = no_corresponde. Recibo > 6 meses = antiguo. ` +
       `Sin datos personales. Frases muy cortas de usted.`;
 
-    const response = await ai.models.generateContent({
-      model: MODEL_NAME,
-      contents: {
-        parts: [
-          {
-            inlineData: {
-              mimeType,
-              data: imageBase64,
-            },
-          },
-          { text: promptText },
-        ],
-      },
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
-        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            tipo_detectado: {
-              type: Type.STRING,
-              enum: ['ine', 'pasaporte', 'inapam', 'curp', 'acta', 'comprobante', 'otro'],
-            },
-            es_el_esperado: { type: Type.BOOLEAN },
-            legible: { type: Type.BOOLEAN },
-            vigente: { type: Type.BOOLEAN, nullable: true },
-            anio_vigencia: { type: Type.INTEGER, nullable: true },
-            problema: {
-              type: Type.STRING,
-              enum: ['vencida', 'ilegible', 'no_corresponde', 'antiguo', 'ninguno'],
-            },
-            mensaje: { type: Type.STRING },
-            siguiente_paso: { type: Type.STRING },
-          },
-          required: [
-            'tipo_detectado',
-            'es_el_esperado',
-            'legible',
-            'vigente',
-            'anio_vigencia',
-            'problema',
-            'mensaje',
-            'siguiente_paso',
-          ],
+    const visionSchema = {
+      type: Type.OBJECT,
+      properties: {
+        tipo_detectado: {
+          type: Type.STRING,
+          enum: ['ine', 'pasaporte', 'inapam', 'curp', 'acta', 'comprobante', 'otro'],
         },
+        es_el_esperado: { type: Type.BOOLEAN },
+        legible: { type: Type.BOOLEAN },
+        vigente: { type: Type.BOOLEAN, nullable: true },
+        anio_vigencia: { type: Type.INTEGER, nullable: true },
+        problema: {
+          type: Type.STRING,
+          enum: ['vencida', 'ilegible', 'no_corresponde', 'antiguo', 'ninguno'],
+        },
+        mensaje: { type: Type.STRING },
+        siguiente_paso: { type: Type.STRING },
       },
-    });
+      required: [
+        'tipo_detectado',
+        'es_el_esperado',
+        'legible',
+        'vigente',
+        'anio_vigencia',
+        'problema',
+        'mensaje',
+        'siguiente_paso',
+      ],
+    };
+
+    const contentsPayload = {
+      parts: [
+        {
+          inlineData: {
+            mimeType,
+            data: imageBase64,
+          },
+        },
+        { text: promptText },
+      ],
+    };
+
+    let usedModel = FAST_VISION_MODEL;
+    let response;
+    try {
+      response = await ai.models.generateContent({
+        model: FAST_VISION_MODEL,
+        contents: contentsPayload,
+        config: {
+          systemInstruction: SYSTEM_INSTRUCTION,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+          responseMimeType: 'application/json',
+          responseSchema: visionSchema,
+        },
+      });
+    } catch (fastErr) {
+      console.warn(
+        `[/api/revisar-carta] Falló ${FAST_VISION_MODEL}, usando ${MODEL_NAME}:`,
+        fastErr instanceof Error ? fastErr.message : fastErr
+      );
+      usedModel = MODEL_NAME;
+      response = await ai.models.generateContent({
+        model: MODEL_NAME,
+        contents: contentsPayload,
+        config: {
+          systemInstruction: SYSTEM_INSTRUCTION,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: 'application/json',
+          responseSchema: visionSchema,
+        },
+      });
+    }
+
+    const elapsedMs = Date.now() - startedAt;
+    console.log(`[/api/revisar-carta] modelo=${usedModel} tiempo=${elapsedMs}ms`);
+    res.setHeader('X-Gemini-Duration-Ms', String(elapsedMs));
 
     const rawText = (response.text || '{}').trim();
     const result = JSON.parse(rawText);
-    res.json(result);
+    res.json({
+      ...result,
+      _elapsedMs: elapsedMs,
+      _modelo: usedModel,
+    });
   } catch (err) {
+    const elapsedMs = Date.now() - startedAt;
     const errMsg = err instanceof Error ? err.message : String(err);
-    console.error('Error en /api/revisar-carta:', err);
+    console.error(`Error en /api/revisar-carta (${elapsedMs}ms):`, err);
     res.status(502).json({
       error: 'No pudimos conectarnos para revisar su foto. Revise su conexión e intente de nuevo.',
       detail: errMsg,
+      _elapsedMs: elapsedMs,
     });
   }
 });
@@ -547,6 +605,204 @@ app.use(
 
 async function startServer() {
   const port = Number(process.env.PORT || 3000);
+  const server = http.createServer(app);
+
+  // Puente WebSocket seguro para Gemini Live API (API key permanece solo en servidor)
+  const wss = new WebSocketServer({ server, path: '/live' });
+
+  wss.on('connection', async (clientWs, req) => {
+    const urlObj = new URL(req.url || '/live', `http://${req.headers.host || 'localhost'}`);
+    const edadParam = Number(urlObj.searchParams.get('edad') || 64);
+    const edad = Number.isFinite(edadParam) ? Math.max(18, Math.min(115, Math.round(edadParam))) : 64;
+    const sexo = urlObj.searchParams.get('sexo') === 'hombre' ? 'hombre' : 'mujer';
+    const calculo = calcularElegibilidadServer(edad, sexo);
+
+    const ai = getAiClient('v1beta');
+    if (!ai) {
+      clientWs.send(
+        JSON.stringify({
+          type: 'error',
+          message: 'No pudimos conectarnos con Gemini Live en este momento.',
+        })
+      );
+      clientWs.close();
+      return;
+    }
+
+    const liveSystemInstruction =
+      SYSTEM_INSTRUCTION +
+      `\nPERFIL ACTUAL DE LA PERSONA: Edad ${edad} años, sexo ${sexo}. ` +
+      `CÁLCULO OFICIAL YA HECHO EN CÓDIGO: ${
+        calculo.elegible
+          ? `SÍ le toca ${calculo.programaNombre} ($${calculo.montoBimestral} pesos cada dos meses).`
+          : calculo.resumenCorto
+      } ` +
+      `En esta llamada de voz, habla en español de México cálido, claro, pausado y de usted. ` +
+      `Cuando te pidan poner un recordatorio, llamar a Bienestar, mandar sus cartas a su familia o revisar una carta con cámara, usa la herramienta correspondiente.`;
+
+    let liveSession: Awaited<ReturnType<typeof ai.live.connect>> | null = null;
+    let isClosed = false;
+
+    try {
+      liveSession = await ai.live.connect({
+        model: LIVE_MODEL_NAME,
+        config: {
+          responseModalities: [Modality.AUDIO],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: 'Zephyr' },
+            },
+          },
+          inputAudioTranscription: {},
+          outputAudioTranscription: {},
+          systemInstruction: liveSystemInstruction,
+          tools: [
+            {
+              functionDeclarations: [
+                crearRecordatorioDecl,
+                llamarBienestarDecl,
+                compartirGuiaDecl,
+                abrirEscanerDecl,
+              ],
+            },
+          ],
+        },
+        callbacks: {
+          onopen: () => {
+            if (!isClosed && clientWs.readyState === 1) {
+              clientWs.send(JSON.stringify({ type: 'ready' }));
+            }
+          },
+          onmessage: (message: LiveServerMessage) => {
+            if (isClosed || clientWs.readyState !== 1) return;
+
+            const content = message.serverContent;
+            if (content?.inputTranscription?.text) {
+              clientWs.send(
+                JSON.stringify({
+                  type: 'inputTranscript',
+                  text: content.inputTranscription.text,
+                })
+              );
+            }
+            if (content?.outputTranscription?.text) {
+              clientWs.send(
+                JSON.stringify({
+                  type: 'outputTranscript',
+                  text: content.outputTranscription.text,
+                })
+              );
+            }
+
+            for (const part of content?.modelTurn?.parts ?? []) {
+              if (part.inlineData?.data) {
+                clientWs.send(
+                  JSON.stringify({
+                    type: 'audio',
+                    data: part.inlineData.data,
+                  })
+                );
+              }
+            }
+
+            if (content?.interrupted) {
+              clientWs.send(JSON.stringify({ type: 'interrupted' }));
+            }
+
+            if (content?.turnComplete) {
+              clientWs.send(JSON.stringify({ type: 'turnComplete' }));
+            }
+
+            if (message.toolCall?.functionCalls?.length) {
+              clientWs.send(
+                JSON.stringify({
+                  type: 'toolCall',
+                  calls: message.toolCall.functionCalls,
+                })
+              );
+            }
+          },
+          onerror: (err) => {
+            console.error('Error en sesión Gemini Live:', err);
+            if (!isClosed && clientWs.readyState === 1) {
+              clientWs.send(
+                JSON.stringify({
+                  type: 'error',
+                  message: 'Se cortó la plática en vivo. Puede usar el micrófono normal.',
+                })
+              );
+            }
+          },
+          onclose: (closeEv) => {
+            console.log('Sesión Gemini Live cerrada:', closeEv?.code, closeEv?.reason);
+            if (!isClosed && clientWs.readyState === 1) {
+              clientWs.close();
+            }
+          },
+        },
+      });
+    } catch (err) {
+      console.error('No se pudo abrir Gemini Live:', err);
+      if (clientWs.readyState === 1) {
+        clientWs.send(
+          JSON.stringify({
+            type: 'error',
+            message: 'No pudimos iniciar la plática en vivo. Intente con el micrófono normal.',
+          })
+        );
+        clientWs.close();
+      }
+      return;
+    }
+
+    clientWs.on('message', (raw) => {
+      if (isClosed || !liveSession) return;
+      try {
+        const msg = JSON.parse(raw.toString()) as {
+          type?: string;
+          data?: string;
+          text?: string;
+          id?: string;
+          name?: string;
+          response?: Record<string, unknown>;
+        };
+
+        if (msg.type === 'audio' && msg.data) {
+          liveSession.sendRealtimeInput({
+            audio: { data: msg.data, mimeType: 'audio/pcm;rate=16000' },
+          });
+        } else if (msg.type === 'text' && msg.text) {
+          liveSession.sendRealtimeInput({
+            text: msg.text,
+          });
+        } else if (msg.type === 'toolResponse' && msg.id && msg.name) {
+          liveSession.sendToolResponse({
+            functionResponses: [
+              {
+                id: msg.id,
+                name: msg.name,
+                response: msg.response || { ok: true },
+              },
+            ],
+          });
+        }
+      } catch (err) {
+        console.error('Error procesando mensaje cliente /live:', err);
+      }
+    });
+
+    clientWs.on('close', () => {
+      isClosed = true;
+      if (liveSession) {
+        try {
+          liveSession.close();
+        } catch {
+          // Ignore close errors
+        }
+        liveSession = null;
+      }
+    });
+  });
 
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
@@ -563,7 +819,7 @@ async function startServer() {
     });
   }
 
-  app.listen(port, '0.0.0.0', () => {
+  server.listen(port, '0.0.0.0', () => {
     console.log(`PasoClaro server listening on http://0.0.0.0:${port}`);
   });
 }

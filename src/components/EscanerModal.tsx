@@ -141,12 +141,22 @@ export function EscanerModal({
 
     let lastErr: unknown = null;
     for (let attempt = 1; attempt <= 2; attempt += 1) {
+      const startedAt = performance.now();
       try {
         const data = await requestRevisarCarta(base64, mimeType);
+        const clientMs = Math.round(performance.now() - startedAt);
+        const meta = data as CardScanResult & { _elapsedMs?: number; _modelo?: string };
+        console.log(
+          `[Escáner] Revisión de "${activeCardId}" completada en ${clientMs} ms (servidor: ${
+            meta._elapsedMs ?? '?'
+          } ms, modelo: ${meta._modelo ?? 'gemini'})`
+        );
         setScanResult(data);
         setAnalizando(false);
         return;
       } catch (err) {
+        const failMs = Math.round(performance.now() - startedAt);
+        console.warn(`[Escáner] Intento ${attempt} falló en ${failMs} ms:`, err);
         lastErr = err;
         if (attempt < 2) {
           await new Promise((r) => window.setTimeout(r, 500));

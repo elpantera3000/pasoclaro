@@ -5,6 +5,7 @@ import { ComoFuncionaModal } from './components/ComoFuncionaModal';
 import { EnsayoView } from './components/EnsayoView';
 import { EscanerModal } from './components/EscanerModal';
 import { InicioView } from './components/InicioView';
+import { LivePlaticaModal } from './components/LivePlaticaModal';
 import { MisCartasView } from './components/MisCartasView';
 import type {
   CardId,
@@ -37,6 +38,7 @@ export default function App() {
   const [resultadoInicio, setResultadoInicio] = useState<MeTocaResponse | null>(null);
   const [scannerCardId, setScannerCardId] = useState<CardId | null>(null);
   const [showComoFunciona, setShowComoFunciona] = useState(false);
+  const [showLivePlatica, setShowLivePlatica] = useState(false);
 
   const elegibilidad = calcularElegibilidad(edad, sexo);
 
@@ -92,6 +94,7 @@ export default function App() {
     setResultadoInicio(null);
     setScannerCardId(null);
     setShowComoFunciona(false);
+    setShowLivePlatica(false);
     setTab('inicio');
     setEnBienvenida(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -194,6 +197,7 @@ export default function App() {
                 resultado={resultadoInicio}
                 setResultado={setResultadoInicio}
                 onIrAMisCartas={() => handleChangeTab('cartas')}
+                onOpenLive={() => setShowLivePlatica(true)}
               />
             )}
 
@@ -282,6 +286,22 @@ export default function App() {
         <ComoFuncionaModal
           onClose={() => setShowComoFunciona(false)}
           onResetDemo={handleResetDemo}
+        />
+      )}
+
+      {/* Plática en vivo con Gemini Live API */}
+      {showLivePlatica && (
+        <LivePlaticaModal
+          edad={edad}
+          sexo={sexo}
+          elegibilidad={elegibilidad}
+          cartas={cartas}
+          onOpenScanner={(cardId) => {
+            setTab('cartas');
+            setScannerCardId(cardId);
+          }}
+          onMarkAllSent={handleMarkAllSent}
+          onClose={() => setShowLivePlatica(false)}
         />
       )}
     </div>
