@@ -1,5 +1,17 @@
 # PasoClaro: Guía de la Pensión Bienestar
 
+> **Pruébala ahora en tu celular:** https://pasoclaro.ai.studio
+> Hackatón Nacional UVM 2026 · Reto 1 Puentes de oportunidad (ODS 10 y 11) · Equipo Ingenieros en Boxfight
+
+## Qué hay en este repositorio
+
+| Carpeta | Qué es |
+|---|---|
+| `/` (raíz: `src/`, `public/`, `server.ts`) | App web móvil instalable (PWA) que se usa en la demo, publicada en https://pasoclaro.ai.studio. React + Vite + Express + Gemini API (Gemini 4 Hydrogen, Vision, function calling y Live API). La API key vive solo en el servidor. |
+| `PasoClaro/` | Versión **Android nativa**: Kotlin + Jetpack Compose + Material 3 + CameraX + Firebase AI Logic. Mismas pantallas (lotería de papeles), mismo JSON oficial y mismos contratos JSON con Gemini. Compila con `COMPILAR_E_INSTALAR.bat`. |
+| `PasoClaro/apk/PasoClaro-debug.apk` | APK de depuración de la versión Android (modo demo con datos de prueba si no hay `google-services.json`). |
+
+
 > **"Su pensión, carta por carta"**
 
 Aplicación web móvil accesible para orientar paso a paso a personas mayores en México sobre la **Pensión para el Bienestar**, usando la metáfora cultural de la **lotería mexicana** ("1 La INE, 2 La CURP, 3 El Acta, 4 El Recibo").
