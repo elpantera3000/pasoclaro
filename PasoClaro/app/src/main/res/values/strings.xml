@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PasoClaro</string>
+    <string name="shuffling">Barajeando…</string>
+    <string name="retry">Reintentar</string>
+    <string name="error_generic">No pudimos conectarnos. Revise su internet e intente otra vez.</string>
+
+    <string name="home_title">Su pensión, carta por carta</string>
+    <string name="home_profile">Usted tiene %1$d años · %2$s</string>
+    <string name="sex_woman">mujer</string>
+    <string name="sex_man">hombre</string>
+    <string name="home_hint">Toque el micrófono y pregúnteme: ¿me toca la pensión?</string>
+    <string name="home_you_asked">Usted preguntó: “%1$s”</string>
+    <string name="home_title_ok">¡Le toca!</string>
+    <string name="mic_cd">Hacer una pregunta con su voz</string>
+    <string name="type_instead">O escriba su pregunta</string>
+    <string name="ask">Preguntar</string>
+    <string name="listen">Escuchar</string>
+    <string name="listen_cd">Escuchar la respuesta en voz alta</string>
+    <string name="go_cards">Junte sus 4 cartas</string>
+    <string name="each_two_months">cada dos meses</string>
+    <string name="age_label">%1$d años</string>
+    <string name="info_date">Información del %1$s</string>
+    <string name="call_bienestar">Llamar a la Línea del Bienestar</string>
+    <string name="default_question">¿Me toca la pensión?</string>
+    <string name="change_profile">Cambiar edad</string>
+
+    <string name="scan_title">¿Esta carta sirve?</string>
+    <string name="scan_privacy">La foto se revisa y se borra. No se guarda.</string>
+    <string name="take_photo">Tomar foto</string>
+    <string name="take_photo_cd">Tomar foto de %1$s</string>
+    <string name="camera_why">Para revisar sus papeles necesito usar la cámara. La foto no se guarda.</string>
+    <string name="allow_camera">Permitir cámara</string>
+    <string name="note_card">Anotar en mis cartas</string>
+    <string name="another_photo">Tomar otra foto</string>
+    <string name="see_cards">Ver mis cartas</string>
+    <string name="back">Regresar</string>
+
+    <string name="guide_title">Mis cartas</string>
+    <string name="guide_pending">%1$d de 4 por resolver</string>
+    <string name="guide_phrase">Diga en ventanilla</string>
+    <string name="guide_registry">Registro</string>
+    <string name="guide_steps">Sus pasos</string>
+    <string name="send_family">Mandar a mi familia</string>
+    <string name="confirm_send_title">¿Mandamos su guía?</string>
+    <string name="confirm_send_body">Se abrirá WhatsApp u otra app para que usted elija a quién mandarla.</string>
+    <string name="yes_send">Sí, mandar</string>
+    <string name="no">No</string>
+    <string name="scan_more">Revisar otra carta</string>
+
+    <string name="stamp_vencida">VENCIDA</string>
+    <string name="stamp_falta">FALTA</string>
+    <string name="stamp_listo">LISTO</string>
+    <string name="stamp_revisar">REVISAR</string>
+    <string name="stamp_borrosa">BORROSA</string>
+</resources>
