@@ -1,0 +1,101 @@
+{
+  "fecha_actualizacion": "2026-11-26",
+  "aviso": "Información de orientación. El registro oficial solo se hace con la Secretaría de Bienestar.",
+  "programas": [
+    {
+      "id": "adultos_mayores",
+      "nombre_corto": "Pensión Adultos Mayores",
+      "edad_min": 65,
+      "sexo": "cualquiera",
+      "monto_bimestral_mxn": 6400
+    },
+    {
+      "id": "mujeres_bienestar",
+      "nombre_corto": "Mujeres Bienestar",
+      "edad_min": 60,
+      "edad_max": 64,
+      "sexo": "mujer",
+      "monto_bimestral_mxn": 3100,
+      "nota": "Al cumplir 65 años pasa a la Pensión Adultos Mayores sin empezar el trámite desde cero."
+    }
+  ],
+  "documentos": [
+    {
+      "id": "identificacion",
+      "nombre": "Identificación oficial vigente",
+      "llevar": "original y copia",
+      "aceptados": ["INE", "Pasaporte", "Cédula profesional", "Credencial INAPAM"],
+      "si_vencida": "Su credencial está vencida. Primero renuévela en un módulo del INE. Puede llevar pasaporte o credencial INAPAM vigente."
+    },
+    {
+      "id": "curp",
+      "nombre": "CURP",
+      "llevar": "impresión reciente",
+      "como_conseguir": "Se imprime gratis en gob.mx/curp."
+    },
+    {
+      "id": "acta_nacimiento",
+      "nombre": "Acta de nacimiento",
+      "llevar": "original y copia"
+    },
+    {
+      "id": "comprobante_domicilio",
+      "nombre": "Comprobante de domicilio",
+      "llevar": "original y copia, no mayor a 6 meses",
+      "aceptados": ["Recibo de luz", "agua", "teléfono", "gas", "Predial"]
+    },
+    {
+      "id": "telefono",
+      "nombre": "Teléfono de contacto",
+      "llevar": "anotado: celular y de casa"
+    }
+  ],
+  "registro": {
+    "estado": "cerrado",
+    "ultimo_periodo": "19 al 25 de octubre de 2026",
+    "frase_estado": "Ahorita el registro está cerrado. Bienestar avisará las nuevas fechas. Le ponemos un recordatorio.",
+    "donde": "Módulos del Bienestar, de forma presencial",
+    "visita_domiciliaria": "Si no puede salir de casa, llame a la Línea del Bienestar y pida una visita a domicilio."
+  },
+  "canales": {
+    "linea_bienestar": "800 639 42 64 (gratis, lunes a viernes 8:00 a 21:00)",
+    "banco_bienestar": "800 900 2000"
+  },
+  "guia_pasos_base": [
+    {
+      "orden": 1,
+      "titulo": "Junte sus papeles",
+      "detalle": "Identificación vigente, CURP, acta y comprobante de domicilio. Original y copia."
+    },
+    {
+      "orden": 2,
+      "titulo": "Espere las fechas de registro",
+      "detalle": "Bienestar las anuncia. PasoClaro le avisa con un recordatorio."
+    },
+    {
+      "orden": 3,
+      "titulo": "Vaya a su módulo",
+      "detalle": "Busque el más cercano en gob.mx/bienestar. Vaya temprano."
+    },
+    {
+      "orden": 4,
+      "titulo": "Diga en ventanilla",
+      "detalle": "Vengo a registrarme a la pensión. Traigo mis papeles en original y copia."
+    },
+    {
+      "orden": 5,
+      "titulo": "Guarde su comprobante",
+      "detalle": "Le darán un folio. No lo pierda: lo pedirán para entregarle su tarjeta."
+    }
+  ],
+  "ensayo_ventanilla": [
+    "Buenos días, ¿a qué programa viene a registrarse?",
+    "¿Me permite su identificación oficial?",
+    "¿Trae su CURP impresa?",
+    "¿Me presta su acta de nacimiento?",
+    "¿Tiene un comprobante de domicilio de los últimos seis meses?",
+    "¿Me da un número de teléfono de contacto?",
+    "¿Viene alguien a acompañarla como auxiliar?"
+  ],
+  "fuera_de_contexto": "Eso no lo tengo en mi información oficial. Le recomiendo llamar gratis a la Línea del Bienestar: 800 639 42 64."
+}

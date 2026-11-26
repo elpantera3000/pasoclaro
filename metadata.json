@@ -1,0 +1,6 @@
+{
+  "name": "PasoClaro: Guía de la Pensión Bienestar",
+  "description": "Guía clara paso a paso para la Pensión del Bienestar en México, estilo lotería mexicana.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

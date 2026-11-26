@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --pasoclaro-scale: 1;
+    --paper: #FBF4E4;
+    --ink: #1A1A1A;
+    --red: #C8102E;
+    --blue: #1D4E9E;
+    --yellow: #F5C518;
+    --green: #1E7A3C;
+  }
+
+  html {
+    font-size: calc(17px * var(--pasoclaro-scale));
+    background-color: #FBF4E4;
+    color: #1A1A1A;
+    font-family: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background-color: #FBF4E4;
+    color: #1A1A1A;
+    min-height: 100dvh;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+
+  *:focus-visible {
+    outline: 4px solid #1D4E9E;
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: "Alfa Slab One", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.font-body {
+  font-family: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+}
+
+.loteria-surface {
+  border: 4px solid #1A1A1A;
+  border-radius: 10px;
+  box-shadow: 5px 5px 0 #1A1A1A;
+}
+
+.loteria-btn {
+  border: 4px solid #1A1A1A;
+  border-radius: 10px;
+  box-shadow: 5px 5px 0 #1A1A1A;
+  min-height: 56px;
+  transition: transform 120ms ease-out;
+}
+
+.loteria-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.loteria-btn-circle {
+  border: 4px solid #1A1A1A;
+  border-radius: 9999px;
+  box-shadow: 5px 5px 0 #1A1A1A;
+  transition: transform 120ms ease-out;
+}
+
+.loteria-btn-circle:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.loteria-stamp {
+  transform: rotate(-10deg);
+  border-width: 4px;
+  border-style: solid;
+  border-radius: 8px;
+}
+
+@keyframes cardShufflePulse {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-2deg);
+  }
+}
+
+.animate-card-shuffle {
+  animation: cardShufflePulse 0.7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-card-shuffle {
+    animation: none;
+  }
+  .loteria-btn,
+  .loteria-btn-circle {
+    transition: none;
+  }
+}
