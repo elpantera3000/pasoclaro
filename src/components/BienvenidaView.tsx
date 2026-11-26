@@ -150,10 +150,15 @@ export function BienvenidaView({
       <button
         type="button"
         onClick={onEmpezar}
+        aria-label="Empezar a revisar si le toca la pensión"
         className="loteria-btn w-full bg-[#C8102E] text-[#FBF4E4] font-display text-2xl py-4 px-6 flex items-center justify-center"
       >
         Empezar
       </button>
+
+      <p className="text-center text-sm font-bold text-[#1A1A1A]/80">
+        Hecho con Google Gemini · Información oficial al 26 nov 2026
+      </p>
     </section>
   );
 }

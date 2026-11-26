@@ -60,7 +60,7 @@ function loadImageViaObjectUrl(file: File): Promise<HTMLImageElement> {
 
 export async function resizeImageToBase64(
   file: File,
-  maxDimension = 1024
+  maxDimension = 768
 ): Promise<{ base64: string; mimeType: 'image/jpeg' }> {
   let bitmap: ImageBitmap | null = null;
   let source: ImageBitmap | HTMLImageElement;
@@ -122,7 +122,7 @@ export async function resizeImageToBase64(
     ctx.fillRect(0, 0, width, height);
     ctx.drawImage(source, 0, 0, width, height);
 
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
     const commaIdx = dataUrl.indexOf(',');
     const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
     if (!base64) {

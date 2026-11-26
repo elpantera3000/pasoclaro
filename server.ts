@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import 'dotenv/config';
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import type { FunctionDeclaration } from '@google/genai';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -258,14 +258,10 @@ app.post('/api/revisar-carta', async (req, res) => {
 
   try {
     const promptText =
-      `Documento esperado: ${cardId} (${allowedIds[cardId]}). Año actual: 2026. ` +
-      `Revisa si es el documento esperado, si se lee y si está vigente. ` +
-      `En la INE busca el texto VIGENCIA: si ese año es menor a 2026, problema = vencida. ` +
-      `Si la foto está borrosa, problema = ilegible. ` +
-      `Si es otro papel, problema = no_corresponde. ` +
-      `Si es comprobante de domicilio y tiene fecha anterior a junio de 2026 (más de 6 meses), problema = antiguo. ` +
-      `No transcribas nombre, CURP, domicilio ni ningún dato personal. ` +
-      `Escribe mensaje y siguiente_paso en español de México sencillo, de usted, frases muy cortas.`;
+      `Documento esperado: ${cardId}. Año: 2026. ` +
+      `Revisa si corresponde, si se lee y si está vigente. ` +
+      `INE: VIGENCIA < 2026 = vencida. Borrosa = ilegible. Otro papel = no_corresponde. Recibo > 6 meses = antiguo. ` +
+      `Sin datos personales. Frases muy cortas de usted.`;
 
     const response = await ai.models.generateContent({
       model: MODEL_NAME,
@@ -282,6 +278,7 @@ app.post('/api/revisar-carta', async (req, res) => {
       },
       config: {
         systemInstruction: SYSTEM_INSTRUCTION,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         responseMimeType: 'application/json',
         responseSchema: {
           type: Type.OBJECT,

@@ -275,6 +275,7 @@ export function InicioView({
             <button
               type="submit"
               disabled={cargando}
+              aria-label="Enviar pregunta escrita"
               className="loteria-btn bg-[#1D4E9E] text-[#FBF4E4] font-bold text-lg px-4 py-3 flex items-center justify-center gap-2 disabled:opacity-60"
             >
               <Send size={20} strokeWidth={2.5} aria-hidden="true" />
@@ -283,6 +284,7 @@ export function InicioView({
             <button
               type="button"
               disabled={cargando}
+              aria-label="Preguntar directamente si me toca la pensión"
               onClick={() => {
                 setPreguntaTexto('¿Me toca la pensión?');
                 void enviarPregunta('¿Me toca la pensión?');
@@ -318,6 +320,7 @@ export function InicioView({
           <button
             type="button"
             onClick={() => void enviarPregunta(ultimaPreguntaRef.current)}
+            aria-label="Reintentar enviar la pregunta"
             className="loteria-btn bg-[#F5C518] text-[#1A1A1A] font-bold px-3.5 py-2 flex items-center gap-1.5 shrink-0"
           >
             <RefreshCw size={18} strokeWidth={2.5} aria-hidden="true" />
@@ -336,6 +339,11 @@ export function InicioView({
           {!resultado.es_sobre_pension ? (
             <div className="flex flex-col gap-4">
               <div className="loteria-surface bg-[#FBF4E4] p-5 flex flex-col gap-3">
+                {!resultado.fueraDeLinea && (
+                  <p className="text-sm font-bold text-[#1D4E9E]">
+                    ✦ Respuesta de Gemini
+                  </p>
+                )}
                 <h2 className="font-display text-2xl text-[#1A1A1A]">
                   Solo respondo sobre la pensión
                 </h2>
@@ -343,6 +351,7 @@ export function InicioView({
                 <button
                   type="button"
                   onClick={leerResultado}
+                  aria-label="Escuchar la respuesta en voz alta"
                   className="loteria-btn bg-[#F5C518] text-[#1A1A1A] font-bold text-lg px-4 py-3 flex items-center justify-center gap-2"
                 >
                   {leyendoVoz ? (
@@ -358,6 +367,7 @@ export function InicioView({
               <button
                 type="button"
                 onClick={llamarLineaBienestar}
+                aria-label="Llamar gratis a la Línea del Bienestar 800 639 42 64"
                 className="loteria-btn w-full bg-[#C8102E] text-[#FBF4E4] font-display text-xl py-4 px-5 flex items-center justify-center gap-2.5"
               >
                 <Phone size={24} strokeWidth={2.5} aria-hidden="true" />
@@ -402,6 +412,11 @@ export function InicioView({
 
               {/* Mensaje de Gemini + Escuchar */}
               <div className="loteria-surface bg-[#FBF4E4] p-4 flex flex-col gap-3">
+                {!resultado.fueraDeLinea && (
+                  <p className="text-sm font-bold text-[#1D4E9E]">
+                    ✦ Respuesta de Gemini
+                  </p>
+                )}
                 <p className="text-lg font-bold text-[#1A1A1A] leading-relaxed">
                   {resultado.mensaje}
                 </p>
@@ -425,6 +440,7 @@ export function InicioView({
               <button
                 type="button"
                 onClick={onIrAMisCartas}
+                aria-label="Ir a Mis cartas para revisar sus 4 documentos"
                 className="loteria-btn w-full bg-[#C8102E] text-[#FBF4E4] font-display text-2xl py-4 px-5 flex items-center justify-center"
               >
                 Junte sus 4 cartas

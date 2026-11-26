@@ -32,6 +32,7 @@ export function EnsayoView({ elegibilidad, cartas }: EnsayoViewProps) {
   const [respuestaTexto, setRespuestaTexto] = useState('');
   const [historial, setHistorial] = useState<EnsayoTurn[]>([]);
   const [comentarioServidora, setComentarioServidora] = useState<string | null>(null);
+  const [comentarioEsGemini, setComentarioEsGemini] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [escuchando, setEscuchando] = useState(false);
   const [errorMic, setErrorMic] = useState<string | null>(null);
@@ -83,10 +84,14 @@ export function EnsayoView({ elegibilidad, cartas }: EnsayoViewProps) {
             programaNombre,
           }),
         });
-        const data = (await resp.json().catch(() => ({}))) as { comentario?: string };
+        const data = (await resp.json().catch(() => ({}))) as {
+          comentario?: string;
+          fueraDeLinea?: boolean;
+        };
         setComentarioServidora(
           data.comentario || 'Muy bien, gracias por responder.'
         );
+        setComentarioEsGemini(!data.fueraDeLinea);
         setStepIndex(siguienteIndex);
       } else {
         const resp = await fetch('/api/ensayo', {
@@ -112,6 +117,7 @@ export function EnsayoView({ elegibilidad, cartas }: EnsayoViewProps) {
     } catch {
       if (siguienteIndex < preguntas.length) {
         setComentarioServidora('Muy bien, pasemos a la siguiente pregunta.');
+        setComentarioEsGemini(false);
         setStepIndex(siguienteIndex);
       } else {
         const faltantes = cartas
@@ -125,6 +131,7 @@ export function EnsayoView({ elegibilidad, cartas }: EnsayoViewProps) {
             ? `Recuerde revisar estas cartas antes de ir: ${faltantes}.`
             : 'Ya tiene sus 4 cartas listas en original y copia.',
           mensaje_final: '¡Excelente práctica! Le va a ir muy bien en su módulo.',
+          fueraDeLinea: true,
         };
         setFinalFeedback(fallback);
         speakTextEsMx(
@@ -212,6 +219,7 @@ export function EnsayoView({ elegibilidad, cartas }: EnsayoViewProps) {
     setStepIndex(0);
     setHistorial([]);
     setComentarioServidora(null);
+    setComentarioEsGemini(false);
     setFinalFeedback(null);
     setRespuestaTexto('');
     setErrorMic(null);
@@ -241,8 +249,15 @@ export function EnsayoView({ elegibilidad, cartas }: EnsayoViewProps) {
         <div className="flex flex-col gap-4" aria-live="polite">
           {comentarioServidora && (
             <div className="loteria-surface bg-[#F5C518] text-[#1A1A1A] p-3.5">
-              <p className="text-base font-bold">Servidora de la Nación:</p>
-              <p className="text-lg font-bold">{comentarioServidora}</p>
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <p className="text-base font-bold">Servidora de la Nación:</p>
+                {comentarioEsGemini && (
+                  <span className="text-xs font-bold text-[#1D4E9E]">
+                    ✦ Respuesta de Gemini
+                  </span>
+                )}
+              </div>
+              <p className="text-lg font-bold mt-0.5">{comentarioServidora}</p>
             </div>
           )}
 
@@ -257,6 +272,7 @@ export function EnsayoView({ elegibilidad, cartas }: EnsayoViewProps) {
             <button
               type="button"
               onClick={() => speakTextEsMx(preguntas[stepIndex])}
+              aria-label="Escuchar pregunta en voz alta"
               className="loteria-btn bg-[#F5C518] text-[#1A1A1A] font-bold text-lg px-4 py-2.5 flex items-center justify-center gap-2"
             >
               <Volume2 size={22} strokeWidth={2.5} aria-hidden="true" />
@@ -321,6 +337,7 @@ export function EnsayoView({ elegibilidad, cartas }: EnsayoViewProps) {
               <button
                 type="submit"
                 disabled={!respuestaTexto.trim()}
+                aria-label="Enviar respuesta a la servidora de la nación"
                 className="loteria-btn w-full bg-[#C8102E] text-[#FBF4E4] font-display text-xl py-3.5 px-5 flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 <Send size={20} strokeWidth={2.5} aria-hidden="true" />
@@ -340,6 +357,11 @@ export function EnsayoView({ elegibilidad, cartas }: EnsayoViewProps) {
           </div>
 
           <div className="loteria-surface bg-[#FBF4E4] p-4 flex flex-col gap-3">
+            {!finalFeedback.fueraDeLinea && (
+              <p className="text-sm font-bold text-[#1D4E9E]">
+                ✦ Respuesta de Gemini
+              </p>
+            )}
             <div>
               <p className="font-display text-lg text-[#1E7A3C]">Lo que hizo bien:</p>
               <p className="text-lg font-bold text-[#1A1A1A] mt-0.5">
@@ -364,6 +386,7 @@ export function EnsayoView({ elegibilidad, cartas }: EnsayoViewProps) {
 
             <button
               type="button"
+              aria-label="Escuchar consejos finales en voz alta"
               onClick={() =>
                 speakTextEsMx(
                   `${finalFeedback.lo_que_hizo_bien} ${finalFeedback.lo_que_falto} ${finalFeedback.mensaje_final}`
@@ -380,6 +403,7 @@ export function EnsayoView({ elegibilidad, cartas }: EnsayoViewProps) {
           <button
             type="button"
             onClick={reiniciarEnsayo}
+            aria-label="Ensayar otra vez las 7 preguntas"
             className="loteria-btn w-full bg-[#C8102E] text-[#FBF4E4] font-display text-2xl py-4 px-5 flex items-center justify-center gap-2"
           >
             <RotateCcw size={24} strokeWidth={2.5} aria-hidden="true" />

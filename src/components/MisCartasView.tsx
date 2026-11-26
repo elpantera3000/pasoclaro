@@ -167,7 +167,8 @@ export function MisCartasView({
         <button
           type="button"
           onClick={() => onOpenScanner('ine')}
-          className="loteria-btn bg-[#F5C518] text-[#1A1A1A] font-bold px-4 py-2 text-base"
+          aria-label="Abrir cámara para revisar foto de un documento"
+          className="loteria-btn bg-[#F5C518] text-[#1A1A1A] font-bold px-4 py-2 text-base shrink-0"
         >
           Revisar foto
         </button>
@@ -235,6 +236,7 @@ export function MisCartasView({
           <div className="flex items-start gap-2.5">
             <Bell size={24} strokeWidth={2.5} className="text-[#1D4E9E] shrink-0 mt-0.5" aria-hidden="true" />
             <div>
+              <p className="text-sm font-bold text-[#1D4E9E]">✦ Revisado con Gemini</p>
               <p className="font-display text-lg text-[#1A1A1A]">El asistente propone:</p>
               <p className="text-lg font-bold text-[#1A1A1A]">
                 ¿Le aviso cuando abra el registro?
@@ -246,6 +248,7 @@ export function MisCartasView({
             <button
               type="button"
               disabled={cargandoAsistente}
+              aria-label="Sí, crear recordatorio en mi calendario"
               onClick={() => void aceptarPropuestaRecordatorio()}
               className="loteria-btn bg-[#1E7A3C] text-[#FBF4E4] font-bold text-lg px-4 py-2 flex items-center justify-center gap-2"
             >
@@ -255,6 +258,7 @@ export function MisCartasView({
             <button
               type="button"
               disabled={cargandoAsistente}
+              aria-label="No, descartar propuesta de recordatorio"
               onClick={() => setPropuestaDescartada(true)}
               className="loteria-btn bg-[#FBF4E4] text-[#1A1A1A] font-bold text-lg px-4 py-2 flex items-center justify-center gap-2"
             >
@@ -283,6 +287,7 @@ export function MisCartasView({
           role="alertdialog"
           aria-labelledby="confirmar-accion-titulo"
         >
+          <p className="text-sm font-bold text-[#1D4E9E]">✦ Propuesta de Gemini</p>
           <p id="confirmar-accion-titulo" className="font-display text-xl">
             Confirme por favor
           </p>
@@ -290,6 +295,7 @@ export function MisCartasView({
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
+              aria-label="Sí, ejecutar esta acción"
               onClick={() => void ejecutarAccionConfirmada(confirmacionPendiente)}
               className="loteria-btn bg-[#1E7A3C] text-[#FBF4E4] font-bold text-lg px-4 py-2 flex items-center justify-center gap-2"
             >
@@ -298,6 +304,7 @@ export function MisCartasView({
             </button>
             <button
               type="button"
+              aria-label="No, cancelar esta acción"
               onClick={() => setConfirmacionPendiente(null)}
               className="loteria-btn bg-[#FBF4E4] text-[#1A1A1A] font-bold text-lg px-4 py-2 flex items-center justify-center gap-2"
             >
@@ -312,6 +319,7 @@ export function MisCartasView({
       <button
         type="button"
         disabled={cargandoAsistente}
+        aria-label="Mandar el resumen de sus 4 cartas a su familia"
         onClick={() =>
           void solicitarAccionAsistente(
             'Quiero mandar el resumen de mis 4 cartas y pasos a mi familia.',
@@ -345,6 +353,7 @@ export function MisCartasView({
         <button
           type="button"
           disabled={cargandoAsistente}
+          aria-label="Llamar gratis a la Línea del Bienestar 800 639 42 64"
           onClick={() =>
             void solicitarAccionAsistente(
               'Quiero llamar por teléfono a la Línea del Bienestar.',

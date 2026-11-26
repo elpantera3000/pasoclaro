@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   Camera,
   Check,
+  CheckCircle2,
   Lightbulb,
   Lock,
   RefreshCw,
@@ -10,7 +11,7 @@ import {
 } from 'lucide-react';
 import type { CardId, CardScanResult, CardState, StampType } from '../types';
 import { resizeImageToBase64 } from '../utils/actions';
-import { BarajeandoLoader, LoteriaCard } from './LoteriaCard';
+import { LoteriaCard } from './LoteriaCard';
 
 interface EscanerModalProps {
   activeCardId: CardId;
@@ -50,6 +51,12 @@ function mapScanToStamp(res: CardScanResult): StampType {
   return 'LISTO';
 }
 
+const SCAN_STEPS = [
+  'Leyendo su carta…',
+  'Buscando la vigencia…',
+  'Comparando con los requisitos oficiales…',
+];
+
 export function EscanerModal({
   activeCardId,
   onSelectCardId,
@@ -58,6 +65,7 @@ export function EscanerModal({
   onClose,
 }: EscanerModalProps) {
   const [analizando, setAnalizando] = useState(false);
+  const [scanStep, setScanStep] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
   const [scanResult, setScanResult] = useState<CardScanResult | null>(null);
@@ -65,6 +73,20 @@ export function EscanerModal({
   const inputId = 'pasoclaro-camera-input';
 
   const currentCard = cartas.find((c) => c.id === activeCardId) || cartas[0];
+
+  useEffect(() => {
+    if (!analizando) {
+      setScanStep(0);
+      return;
+    }
+    setScanStep(0);
+    const t1 = window.setTimeout(() => setScanStep(1), 2000);
+    const t2 = window.setTimeout(() => setScanStep(2), 4000);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [analizando]);
 
   async function requestRevisarCarta(base64: string, mimeType: string): Promise<CardScanResult> {
     const controller = new AbortController();
@@ -148,7 +170,7 @@ export function EscanerModal({
       setAnalizando(true);
       setErrorMsg(null);
       setErrorDetail(null);
-      const resized = await resizeImageToBase64(file, 1024);
+      const resized = await resizeImageToBase64(file, 768);
       lastImageRef.current = resized;
       await analizarImagen(resized.base64, resized.mimeType);
     } catch (err) {
@@ -228,6 +250,7 @@ export function EscanerModal({
                 type="button"
                 role="tab"
                 aria-selected={active}
+                aria-label={`Seleccionar documento ${chip.label}`}
                 onClick={() => handleSwitchCard(chip.id)}
                 className={`min-h-[56px] px-1.5 py-2 border-4 rounded-[10px] font-bold text-sm text-center transition-transform active:scale-[0.97] ${
                   active
@@ -288,7 +311,7 @@ export function EscanerModal({
                   <div className="flex flex-col gap-1 min-w-0">
                     <p className="font-bold text-lg">{errorMsg}</p>
                     {errorDetail && (
-                      <p className="text-xs text-[#6B7280] break-words">
+                      <p className="text-xs text-[#4B5563] break-words">
                         Detalle: {errorDetail}
                       </p>
                     )}
@@ -298,6 +321,7 @@ export function EscanerModal({
                   <button
                     type="button"
                     onClick={handleRetry}
+                    aria-label="Reintentar revisar la foto"
                     className="loteria-btn bg-[#F5C518] text-[#1A1A1A] font-bold px-4 py-2 flex items-center justify-center gap-2"
                   >
                     <RefreshCw size={20} strokeWidth={2.5} aria-hidden="true" />
@@ -314,10 +338,62 @@ export function EscanerModal({
           </div>
         )}
 
-        {/* Cargando */}
+        {/* Cargando con 3 pasos progresivos */}
         {analizando && (
           <div className="flex-1 flex flex-col justify-center">
-            <BarajeandoLoader label="Revisando su carta…" progress={78} />
+            <div
+              className="loteria-surface bg-[#FBF4E4] text-[#1A1A1A] p-5 flex flex-col gap-4"
+              role="status"
+              aria-live="polite"
+            >
+              {/* 3 cartas rojas barajeando */}
+              <div className="flex items-center justify-center gap-3 py-1" aria-hidden="true">
+                {[0, 1, 2].map((idx) => (
+                  <div
+                    key={idx}
+                    style={{ animationDelay: `${idx * 150}ms` }}
+                    className="w-14 h-20 bg-[#C8102E] border-4 border-[#1A1A1A] rounded-[10px] shadow-[4px_4px_0_#1A1A1A] flex items-center justify-center animate-card-shuffle"
+                  >
+                    <div className="w-8 h-12 border-2 border-[#FBF4E4] rounded flex items-center justify-center">
+                      <div className="w-3.5 h-3.5 bg-[#F5C518] rotate-45 border-2 border-[#1A1A1A]" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-col gap-2.5">
+                {SCAN_STEPS.map((label, idx) => {
+                  const done = idx < scanStep;
+                  const active = idx === scanStep;
+                  return (
+                    <div
+                      key={label}
+                      className={`border-2 border-[#1A1A1A] rounded-[8px] px-3 py-2.5 flex items-center gap-2.5 ${
+                        active
+                          ? 'bg-[#F5C518] text-[#1A1A1A]'
+                          : done
+                            ? 'bg-[#1E7A3C] text-[#FBF4E4]'
+                            : 'bg-[#FBF4E4] text-[#1A1A1A]/60'
+                      }`}
+                    >
+                      {done ? (
+                        <CheckCircle2 size={20} strokeWidth={2.75} className="shrink-0" aria-hidden="true" />
+                      ) : (
+                        <span
+                          className={`w-6 h-6 rounded-full border-2 border-[#1A1A1A] flex items-center justify-center font-display text-xs shrink-0 ${
+                            active ? 'bg-[#1A1A1A] text-[#FBF4E4]' : 'bg-[#FBF4E4] text-[#1A1A1A]'
+                          }`}
+                          aria-hidden="true"
+                        >
+                          {idx + 1}
+                        </span>
+                      )}
+                      <span className="font-bold text-base leading-snug">{label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         )}
 
@@ -361,6 +437,9 @@ export function EscanerModal({
             </div>
 
             <div className="flex flex-col gap-2">
+              <p className="text-sm font-bold text-[#1D4E9E]">
+                ✦ Revisado con Gemini
+              </p>
               <p className="text-lg font-bold text-[#1A1A1A]">{scanResult.mensaje}</p>
               <p className="text-base font-bold text-[#1D4E9E]">
                 Siguiente paso: {scanResult.siguiente_paso}
@@ -393,6 +472,7 @@ export function EscanerModal({
                   htmlFor={inputId}
                   role="button"
                   tabIndex={0}
+                  aria-label="Tomar otra foto del documento"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
@@ -410,6 +490,7 @@ export function EscanerModal({
                 {/* Único botón rojo en esta hoja */}
                 <button
                   type="button"
+                  aria-label="Anotar el resultado en Mis cartas"
                   onClick={() => {
                     onSaveCardResult(
                       activeCardId,

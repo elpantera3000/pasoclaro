@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { HelpCircle, LayoutGrid, MessageSquare, SlidersHorizontal } from 'lucide-react';
 import { BienvenidaView } from './components/BienvenidaView';
+import { ComoFuncionaModal } from './components/ComoFuncionaModal';
 import { EnsayoView } from './components/EnsayoView';
 import { EscanerModal } from './components/EscanerModal';
 import { InicioView } from './components/InicioView';
@@ -35,6 +36,7 @@ export default function App() {
   const [cartas, setCartas] = useState<CardState[]>(() => createInitialCards());
   const [resultadoInicio, setResultadoInicio] = useState<MeTocaResponse | null>(null);
   const [scannerCardId, setScannerCardId] = useState<CardId | null>(null);
+  const [showComoFunciona, setShowComoFunciona] = useState(false);
 
   const elegibilidad = calcularElegibilidad(edad, sexo);
 
@@ -82,17 +84,38 @@ export default function App() {
     );
   }
 
+  function handleResetDemo() {
+    stopSpeaking();
+    setEdad(64);
+    setSexo('mujer');
+    setCartas(createInitialCards());
+    setResultadoInicio(null);
+    setScannerCardId(null);
+    setShowComoFunciona(false);
+    setTab('inicio');
+    setEnBienvenida(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   return (
     <div className="min-h-dvh w-full bg-[#FBF4E4] text-[#1A1A1A] flex flex-col items-center">
-      {/* Barra superior compacta */}
-      <header className="w-full max-w-[480px] px-4 pt-3 pb-2 flex items-center justify-between gap-2 border-b-4 border-[#1A1A1A] bg-[#FBF4E4] sticky top-0 z-30">
+      {/* Barra superior compacta y adaptable a iPhone (375px+) */}
+      <header className="w-full max-w-[480px] px-3 pt-3 pb-2.5 flex flex-wrap items-center justify-between gap-2 border-b-4 border-[#1A1A1A] bg-[#FBF4E4] sticky top-0 z-30">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="font-display text-2xl text-[#1A1A1A] truncate">
+          <span className="font-display text-2xl text-[#1A1A1A] whitespace-nowrap">
             PasoClaro
           </span>
+          <button
+            type="button"
+            onClick={() => setShowComoFunciona(true)}
+            aria-label="¿Cómo funciona PasoClaro?"
+            className="min-h-[44px] px-2.5 border-2 border-[#1A1A1A] rounded-[8px] bg-[#FBF4E4] text-[#1D4E9E] font-bold text-xs whitespace-nowrap active:scale-[0.97]"
+          >
+            ¿Cómo funciona?
+          </button>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 shrink-0 ml-auto">
           {!enBienvenida && (
             <button
               type="button"
@@ -103,7 +126,7 @@ export default function App() {
               aria-label={`Cambiar edad o sexo. Actual: ${edad} años`}
               className="min-h-[44px] px-2.5 border-2 border-[#1A1A1A] rounded-[8px] bg-[#F5C518] text-[#1A1A1A] font-bold text-sm flex items-center gap-1 tabular-nums active:scale-[0.97]"
             >
-              <SlidersHorizontal size={16} strokeWidth={2.5} aria-hidden="true" />
+              <SlidersHorizontal size={15} strokeWidth={2.5} aria-hidden="true" />
               <span>{edad}</span>
             </button>
           )}
@@ -123,7 +146,7 @@ export default function App() {
                   onClick={() => setFontScale(sizeOption)}
                   aria-label={`Tamaño de letra ${sizeOption}`}
                   aria-pressed={active}
-                  className={`min-h-[44px] min-w-[44px] px-2 border-2 border-[#1A1A1A] rounded-[8px] font-bold text-sm transition-transform active:scale-[0.97] ${
+                  className={`min-h-[44px] min-w-[40px] px-1.5 border-2 border-[#1A1A1A] rounded-[8px] font-bold text-sm transition-transform active:scale-[0.97] ${
                     active
                       ? 'bg-[#1A1A1A] text-[#FBF4E4]'
                       : 'bg-[#FBF4E4] text-[#1A1A1A]'
@@ -199,6 +222,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => handleChangeTab('inicio')}
+            aria-label="Ir a Inicio: ¿Me toca?"
             aria-current={tab === 'inicio' ? 'page' : undefined}
             className={`min-h-[60px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 font-bold text-sm border-r-2 border-[#1A1A1A] transition-transform active:scale-[0.97] ${
               tab === 'inicio'
@@ -213,6 +237,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => handleChangeTab('cartas')}
+            aria-label="Ir a Mis cartas"
             aria-current={tab === 'cartas' ? 'page' : undefined}
             className={`min-h-[60px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 font-bold text-sm border-r-2 border-[#1A1A1A] transition-transform active:scale-[0.97] ${
               tab === 'cartas'
@@ -227,6 +252,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => handleChangeTab('ensayo')}
+            aria-label="Ir a Ensayo de ventanilla"
             aria-current={tab === 'ensayo' ? 'page' : undefined}
             className={`min-h-[60px] py-2 px-1 flex flex-col items-center justify-center gap-0.5 font-bold text-sm transition-transform active:scale-[0.97] ${
               tab === 'ensayo'
@@ -248,6 +274,14 @@ export default function App() {
           cartas={cartas}
           onSaveCardResult={handleSaveCardResult}
           onClose={() => setScannerCardId(null)}
+        />
+      )}
+
+      {/* Hoja ¿Cómo funciona? para el jurado */}
+      {showComoFunciona && (
+        <ComoFuncionaModal
+          onClose={() => setShowComoFunciona(false)}
+          onResetDemo={handleResetDemo}
         />
       )}
     </div>
